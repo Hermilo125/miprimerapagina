@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0e">
+  <meta name="description" content="Aplicación web rápida y privada en modo oscuro para controlar tus gastos diarios, tu presupuesto mensual en pesos mexicanos ($ MXN) y tus categorías de gasto.">
+  <title>Mis Gastos — Control de gastos diarios ($ MXN)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312151b'/%3E%3Cpath d='M9 17.5h14M16 9.5v13M12 13.5c0-1.6 1.8-2.5 4-2.5s4 .9 4 2.5-1.4 2.2-4 2.7-4 1.1-4 2.8 1.8 2.5 4 2.5 4-.9 4-2.5' stroke='%2310b981' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20"></path>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mis Gastos</h1>
+          <p class="brand-subtitle">Control diario en $ MXN</p>
+        </div>
+      </div>
+
+      <nav class="month-nav" aria-label="Cambiar mes consultado">
+        <button type="button" id="prev-month-btn" class="month-nav__btn" aria-label="Mes anterior">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <span id="active-month-label" class="month-nav__label">Diciembre 2026</span>
+        <button type="button" id="next-month-btn" class="month-nav__btn" aria-label="Mes siguiente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="app-grid">
+      <div class="col-primary">
+        <!-- Resumen inteligente y Presupuesto mensual -->
+        <section class="panel" aria-labelledby="summary-heading">
+          <h2 id="summary-heading" class="sr-only">Resumen mensual y presupuesto</h2>
+
+          <div class="summary-hero">
+            <div class="summary-hero__eyebrow">
+              <span id="available-label">Disponible este mes</span>
+              <span id="budget-status-tag" class="status-tag" data-status="neutral">Sin límite</span>
+            </div>
+            <div id="available-amount" class="summary-hero__amount tabular">
+              <span>$0.00</span>
+              <span class="summary-hero__currency">MXN</span>
+            </div>
+            <p id="daily-pace-hint" class="summary-hero__pace">Define tu presupuesto mensual abajo para calcular tu margen diario.</p>
+          </div>
+
+          <div class="summary-metrics">
+            <div class="metric-item">
+              <span class="metric-label">Gastado hoy</span>
+              <span id="today-total" class="metric-value tabular">$0.00</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Gastado en el mes</span>
+              <span id="month-total" class="metric-value tabular">$0.00</span>
+            </div>
+          </div>
+
+          <div class="budget-block">
+            <div class="budget-row">
+              <label for="budget-input" class="budget-label">Presupuesto mensual</label>
+              <form id="budget-form" class="budget-form" novalidate>
+                <div class="budget-input-wrap">
+                  <span class="budget-input-prefix" aria-hidden="true">$</span>
+                  <input
+                    id="budget-input"
+                    name="budget"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="50"
+                    placeholder="5000"
+                    class="budget-input tabular"
+                    aria-label="Límite de presupuesto mensual en pesos mexicanos"
+                  >
+                </div>
+                <button type="submit" id="budget-save-btn" class="budget-save-btn">Guardar</button>
+              </form>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              id="budget-progressbar"
+              aria-label="Porcentaje del presupuesto mensual utilizado"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="budget-progress-fill" class="progress-fill" data-status="safe"></div>
+            </div>
+
+            <div class="progress-caption">
+              <span id="budget-caption-left" class="tabular">Sin presupuesto asignado</span>
+              <span id="budget-percent" class="progress-percent tabular">0%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Registro rápido -->
+        <section class="panel" aria-labelledby="add-expense-heading">
+          <div class="panel-header">
+            <h2 id="add-expense-heading" class="panel-title">Nuevo gasto</h2>
+            <span class="panel-meta">Registro rápido</span>
+          </div>
+
+          <form id="expense-form" class="expense-form" novalidate>
+            <div class="form-grid-top">
+              <div class="field">
+                <label for="expense-amount" class="field-label">Monto</label>
+                <div class="input-box input-box--amount">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input
+                    id="expense-amount"
+                    name="amount"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00"
+                    required
+                    autocomplete="off"
+                    class="text-input text-input--amount tabular"
+                  >
+                  <span class="input-suffix" aria-hidden="true">MXN</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="expense-date" class="field-label">Fecha</label>
+                <div class="input-box">
+                  <input
+                    id="expense-date"
+                    name="date"
+                    type="date"
+                    required
+                    class="text-input tabular"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="expense-concept" class="field-label">Concepto</label>
+              <div class="input-box">
+                <input
+                  id="expense-concept"
+                  name="concept"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Ej. Comida corrida, Uber, café..."
+                  required
+                  autocomplete="off"
+                  class="text-input"
+                >
+              </div>
+            </div>
+
+            <fieldset class="field" style="border: none;">
+              <legend class="field-label" style="margin-bottom: 6px;">Categoría</legend>
+              <div class="category-grid" role="radiogroup" aria-label="Categoría del gasto">
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Comida" checked>
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-comida);"></span>
+                    <span>Comida</span>
+                  </span>
+                </label>
+
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Transporte">
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-transporte);"></span>
+                    <span>Transporte</span>
+                  </span>
+                </label>
+
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Antojos">
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-antojos);"></span>
+                    <span>Antojos</span>
+                  </span>
+                </label>
+
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Suscripciones">
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-suscripciones);"></span>
+                    <span>Suscripciones</span>
+                  </span>
+                </label>
+
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Escuela/Trabajo">
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-escuela);"></span>
+                    <span>Escuela/Trabajo</span>
+                  </span>
+                </label>
+
+                <label class="cat-option">
+                  <input type="radio" name="category" value="Otros">
+                  <span class="cat-chip">
+                    <span class="cat-dot" style="--dot-color: var(--cat-otros);"></span>
+                    <span>Otros</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <p id="form-error" class="form-error" role="alert" aria-live="polite"></p>
+
+            <button type="submit" id="add-expense-btn" class="btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              <span>Agregar gasto</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <div class="col-secondary">
+        <!-- Análisis por categoría -->
+        <section class="panel" aria-labelledby="breakdown-heading">
+          <div class="panel-header">
+            <h2 id="breakdown-heading" class="panel-title">Análisis por categoría</h2>
+            <span id="breakdown-count" class="panel-meta tabular">0 categorías</span>
+          </div>
+          <p id="category-insight" class="category-insight" hidden></p>
+          <div id="category-breakdown" class="breakdown-list"></div>
+        </section>
+
+        <!-- Historial editable -->
+        <section class="panel" aria-labelledby="history-heading">
+          <div class="panel-header">
+            <h2 id="history-heading" class="panel-title">Historial de gastos</h2>
+            <span id="history-count" class="panel-meta tabular">0 registros</span>
+          </div>
+
+          <div id="history-filters" class="filter-strip" role="tablist" aria-label="Filtrar gastos por categoría"></div>
+
+          <ul id="expense-list" class="expense-list" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Tus datos se guardan automáticamente en este navegador.</p>
+    </footer>
+  </div>
+
+  <!-- Toast de confirmación / Deshacer -->
+  <div id="toast" class="toast-region" role="status" aria-live="polite">
+    <span id="toast-message" class="toast-message"></span>
+    <button type="button" id="toast-undo-btn" class="toast-undo" hidden>Deshacer</button>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
